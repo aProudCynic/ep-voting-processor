@@ -4,7 +4,7 @@ from datetime import (
     timedelta,
 )
 from time import sleep
-from typing import Iterable, Optional
+from typing import Iterable, Optional, Union
 from sys import stdout
 import logging
 import xml.etree.ElementTree as ElementTree
@@ -57,10 +57,10 @@ def is_mep_party_member(mep_voting: ElementTree.Element, party_meps: list[MEP], 
     return voting_mep_id in party_mep_ids
 
 
-def find_group_ids_of_party(date_to_examine: date, political_groups: set[EUPoliticalGroup], national_party: NationalParty) -> list[str]:
-    groups_of_party = [group for group in political_groups if group.is_party_a_member(national_party, date_to_examine)]
-    assert len(groups_of_party) == 1
-    return groups_of_party[0].ids
+def find_group_ids_of_mep(date_to_examine: date, political_groups: set[EUPoliticalGroup], mep: MEP) -> Union[list[str], None]:
+    groups_of_party = [group for group in political_groups if group.is_mep_a_member(mep, date_to_examine)]
+    assert len(groups_of_party) <= 1
+    return groups_of_party[0].ids if len(groups_of_party) == 1 else None
 
 
 def extract_national_vote_counter(roll_call_vote_result, eu_parliamentary_group_of_party: list[str], national_party_meps: list[MEP], mep_id_pers_id_pairings: dict[int, int]) -> Counter:
@@ -103,7 +103,6 @@ def compare_voting_cohesion_with_ep_groups(national_party: NationalParty, eu_pol
         filename = load_voting_data(date_to_examine, logger, offline)
         if filename:
             with open(filename) as file:
-                eu_parliamentary_group_of_party = find_group_ids_of_party(date_to_examine, eu_political_groups, national_party)
                 xml_tree = ElementTree.parse(file)
                 root = xml_tree.getroot()
                 for roll_call_vote_result in root:
@@ -141,10 +140,72 @@ def find_party_by_name_and_country(national_parties: Iterable[NationalParty], na
     parties_by_name_and_country = [party for party in national_parties if party.name == name and party.country == country]
     assert len(parties_by_name_and_country) == 1
     return parties_by_name_and_country[0]
-    
+
+
+def extract_whether_mep_voted(
+        roll_call_vote_result,
+        mep: MEP,
+        mep_id_pers_id_pairings: dict[int, int],
+        group_ids_of_mep: list[str] 
+    ) -> bool:
+    for vote in VOTES:
+        result_by_vote = roll_call_vote_result.find(f'Result.{vote}')
+        if result_by_vote:
+            for political_group_votes in result_by_vote:
+                political_group_id = political_group_votes.attrib['Identifier']
+                if political_group_id in group_ids_of_mep:
+                    for mep_voting in political_group_votes:
+                        if mep.id == mep_voting.attrib.get('MepId') or (
+                            mep_voting.attrib.get('PersId') and 
+                            mep_id_pers_id_pairings.get(mep.id) == mep_voting.attrib.get('PersId')
+                        ) or mep_voting.text.lower() in mep.name.lower():
+                            return True
+    return False
+
+
+def count_votes_for_parties(
+        eu_political_groups: list[EUPoliticalGroup],
+        national_parties: Iterable[NationalParty],
+        mep_id_pers_id_pairings: dict[int, int],
+        start_date=FIRST_DATE_OF_NINTH_EP_SESSION,
+        end_date=date.today(),
+        offline=False
+    ):
+    logger = create_logger()
+    logger.setLevel(logging.DEBUG)
+    date_to_examine = start_date
+    vote_counters_per_mep = {}
+    while date_to_examine <= end_date:
+        filename = load_voting_data(date_to_examine, logger, offline)
+        if filename:
+            with open(filename) as file:
+                xml_tree = ElementTree.parse(file)
+                root = xml_tree.getroot()
+                for roll_call_vote_result in root:
+                    if roll_call_vote_result.tag == "RollCallVote.Result":
+                        # voting_description = roll_call_vote_result.find("RollCallVote.Description.Text")
+                        # voting_identifier = voting_description.text if voting_description.text and voting_description.text.strip() else f'{voting_description.find("a").text} {voting_description.find("a").tail}'    
+                        # logger.debug(f'processing {voting_identifier}')
+                        for national_party in national_parties:
+                            national_party_meps = national_party.members.get_members_at(date_to_examine)
+                            for mep in national_party_meps:
+                                if mep.name not in vote_counters_per_mep:
+                                    vote_counters_per_mep[mep.name] = Counter({"votings_during_mandate": 0, "voted": 0})
+                                vote_counters_per_mep[mep.name]["votings_during_mandate"] += 1
+                                group_ids_of_mep = find_group_ids_of_mep(date_to_examine, eu_political_groups, mep)
+                                if extract_whether_mep_voted(roll_call_vote_result, mep, mep_id_pers_id_pairings, group_ids_of_mep):
+                                    vote_counters_per_mep[mep.name]["voted"] += 1
+        date_to_examine = date_to_examine + timedelta(days=1)
+    return vote_counters_per_mep
+
 
 if __name__ == "__main__":
     eu_political_groups, national_parties = load_mep_data()
     mep_id_pers_id_pairings = load_mep_ids()
-    party = find_party_by_name_and_country(national_parties, CHANCE_NAME, 'Hungary')
-    compare_voting_cohesion_with_ep_groups(party, eu_political_groups, mep_id_pers_id_pairings, date(2022, 10, 18), date.today(), True)
+    # party = find_party_by_name_and_country(national_parties, CHANCE_NAME, 'Hungary')
+    # compare_voting_cohesion_with_ep_groups(party, eu_political_groups, mep_id_pers_id_pairings, date(2022, 10, 18), date.today(), True)
+    hungarian_parties = [party for party in national_parties if party.country == 'Hungary']
+    vote_counter = count_votes_for_parties(eu_political_groups, hungarian_parties, mep_id_pers_id_pairings, offline=True)
+    print(vote_counter)
+    voting_percentages = {mep_name: vote_counter[mep_name]["voted"] / vote_counter[mep_name]["votings_during_mandate"] * 100 for mep_name in vote_counter}
+    print(voting_percentages)
