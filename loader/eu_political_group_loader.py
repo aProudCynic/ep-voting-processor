@@ -13,6 +13,7 @@ def load_default_political_groups():
         EUPoliticalGroup("Identity and Democracy Group", ["ID"]),
         EUPoliticalGroup("Non-attached Members", ["NI"]),
         EUPoliticalGroup("Patriots for Europe Group", ["PfE"]),
+        EUPoliticalGroup("Europe of Sovereign Nations Group", ["ESN"]),
     }
 
 
