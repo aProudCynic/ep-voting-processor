@@ -11,7 +11,8 @@ def load_default_political_groups():
         EUPoliticalGroup("Group of the Greens/European Free Alliance", ["Verts/ALE", "Greens/EFA"]),
         EUPoliticalGroup("The Left group in the European Parliament - GUE/NGL", ["The Left", "GUE/NGL"], ["Group of the European United Left - Nordic Green Left"]),
         EUPoliticalGroup("Identity and Democracy Group", ["ID"]),
-        EUPoliticalGroup("Non-attached Members", ["NI"])
+        EUPoliticalGroup("Non-attached Members", ["NI"]),
+        EUPoliticalGroup("Patriots for Europe Group", ["PfE"]),
     }
 
 
