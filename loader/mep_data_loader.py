@@ -46,7 +46,7 @@ def fetch_mep_xml(url: str) -> str:
     else:
         response = requests.get(url)
         content = response.text
-        with open(cache_file_uri, "w") as cached_xml:
+        with open(cache_file_uri, "x") as cached_xml:
             cached_xml.write(content)
         return content
 
