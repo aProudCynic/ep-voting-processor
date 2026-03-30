@@ -27,6 +27,8 @@ from models import (
     Membership,
 )
 
+CURRENT_EP_TERM = 10
+
 
 def parse_xml(xml_data) -> Tuple[str, Optional[str], str, str]:
     mep_name = xml_data.find('fullName').text
@@ -171,7 +173,7 @@ def load_mep_data() -> tuple[List[EUPoliticalGroup], List[NationalParty]]:
             national_parties = pickle.load(national_party_file)
         return eu_groups, national_parties
     else:
-        eu_groups, national_parties = fetch_mep_data()
+        eu_groups, national_parties = fetch_mep_data(CURRENT_EP_TERM)
         with open(eu_groups_file_uri, "wb") as eu_groups_file:
             pickle.dump(eu_groups, eu_groups_file)
         with open(national_party_file_uri, "wb") as national_party_file:
@@ -180,7 +182,7 @@ def load_mep_data() -> tuple[List[EUPoliticalGroup], List[NationalParty]]:
 
 
 
-def fetch_mep_data() -> tuple[List[EUPoliticalGroup], List[NationalParty]]:
+def fetch_mep_data(term: int) -> tuple[List[EUPoliticalGroup], List[NationalParty]]:
     logger = create_logger()
     current_meps = create_meps_from("https://www.europarl.europa.eu/meps/en/full-list/xml/")
     former_meps = create_meps_from("https://www.europarl.europa.eu/meps/en/incoming-outgoing/outgoing/xml")
@@ -193,7 +195,7 @@ def fetch_mep_data() -> tuple[List[EUPoliticalGroup], List[NationalParty]]:
     political_groups = load_default_political_groups()
     for mep in all_meps:
         url_name_part = mep.name.upper().replace(" ", "_")
-        mep_data_url = f"https://www.europarl.europa.eu/meps/en/{mep.id}/{url_name_part}/history/9#detailedcardmep"
+        mep_data_url = f"https://www.europarl.europa.eu/meps/en/{mep.id}/{url_name_part}/history/{term}#detailedcardmep"
         soup = extract_soup_from(mep_data_url)
         logging.info(f"processing {mep_data_url}...")
         details_containers = soup.select(".erpl_meps-status-list > .erpl_meps-status > ul")
