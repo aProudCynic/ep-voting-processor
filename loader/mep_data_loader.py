@@ -234,12 +234,14 @@ def party_is_member_of_group(political_group: EUPoliticalGroup, national_party: 
     return national_parties_found == 1
 
 
-def extract_national_party_from(child: str, unparsed_period: str) -> tuple[str, str]:
+def extract_national_party_from(national_party_data_container_text: str, unparsed_period: str) -> tuple[str, str]:
+    if national_party_data_container_text is None or national_party_data_container_text == "":
+        return None, None
     party_name_start = len(unparsed_period) + len(" : ")
-    party_name_end = child.rindex(" (")
-    party_name = child[party_name_start:party_name_end]
+    party_name_end = national_party_data_container_text.rindex(" (")
+    party_name = national_party_data_container_text[party_name_start:party_name_end]
     party_nation_start = party_name_end + len(" (")
-    party_nation = child[party_nation_start:-1]
+    party_nation = national_party_data_container_text[party_nation_start:-1]
     return party_name, party_nation
   
 
