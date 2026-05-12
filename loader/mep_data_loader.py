@@ -198,20 +198,22 @@ def fetch_mep_data(term: int) -> tuple[List[EUPoliticalGroup], List[NationalPart
         mep_data_url = f"https://www.europarl.europa.eu/meps/en/{mep.id}/{url_name_part}/history/{term}#detailedcardmep"
         soup = extract_soup_from(mep_data_url)
         logging.info(f"processing {mep_data_url}...")
-        details_containers = soup.select(".erpl_meps-status-list > .erpl_meps-status > ul")
+        details_containers = soup.select(".erpl_meps-status-list > .erpl_meps-status")
         if len(details_containers) > 0:
-            national_parties_container = details_containers[1]
-            national_parties_container_children = national_parties_container.findChildren("li" , recursive=False)
-            for national_party_data_container in national_parties_container_children:
-                unparsed_period = national_party_data_container.select_one("strong").text
-                national_party_membership_period = extract_period_from(unparsed_period)
-                national_party_name, national_party_nation = extract_national_party_from(national_party_data_container.text, unparsed_period)
-                national_parties_found = [party for party in national_parties if party.name == national_party_name and party.country == national_party_nation]
-                assert len(national_parties_found) < 2
-                national_party = national_parties_found[0] if len(national_parties_found) == 1 else NationalParty(national_party_name, national_party_nation)
-                national_party.members.add(Membership(mep, national_party_membership_period))
-                if len(national_parties_found) == 0:
-                    national_parties.add(national_party)
+            national_parties_containers = [details_container for details_container in details_containers if details_container.text.startswith("National parties")]
+            if len(national_parties_containers) == 1:
+                national_parties_container = national_parties_containers[0].find("ul")
+                national_parties_container_children = national_parties_container.findChildren("li" , recursive=False)
+                for national_party_data_container in national_parties_container_children:
+                    unparsed_period = national_party_data_container.select_one("strong").text
+                    national_party_membership_period = extract_period_from(unparsed_period)
+                    national_party_name, national_party_nation = extract_national_party_from(national_party_data_container.text, unparsed_period)
+                    national_parties_found = [party for party in national_parties if party.name == national_party_name and party.country == national_party_nation]
+                    assert len(national_parties_found) < 2
+                    national_party = national_parties_found[0] if len(national_parties_found) == 1 else NationalParty(national_party_name, national_party_nation)
+                    national_party.members.add(Membership(mep, national_party_membership_period))
+                    if len(national_parties_found) == 0:
+                        national_parties.add(national_party)
             eu_group_memberships_data = extract_political_group_memberships(details_containers)
             for eu_group_name, eu_group_membership_period in eu_group_memberships_data:
                 political_group = find_political_group_by_name(political_groups, eu_group_name)

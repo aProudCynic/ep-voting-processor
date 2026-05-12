@@ -145,5 +145,5 @@ def find_party_by_name_and_country(national_parties: Iterable[NationalParty], na
 if __name__ == "__main__":
     eu_political_groups, national_parties = load_mep_data()
     mep_id_pers_id_pairings = load_mep_ids()
-    party = find_party_by_name_and_country(national_parties, None, 'Hungary')
+    party = find_party_by_name_and_country(national_parties, 'Tisztelet és Szabadság Párt', 'Hungary')
     compare_voting_cohesion_with_ep_groups(party, eu_political_groups, mep_id_pers_id_pairings, FIRST_DATE_OF_TENTH_EP_SESSION, date.today(), False)
