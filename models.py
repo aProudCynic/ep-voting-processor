@@ -172,6 +172,7 @@ class EUPoliticalGroup:
 
     def is_party_a_member(self, national_party: NationalParty, member_at=date.today()) -> bool:
         party_members = national_party.members.get_members_at(member_at)
+        print(f"checking if {national_party.name} is a member of {self.name} at {member_at}, party members: {[member.name for member in party_members]}")
         return any(self.is_mep_a_member(party_member) for party_member in party_members)
     
     def is_mep_a_member(self, mep: MEP, member_at=date.today()) -> bool:

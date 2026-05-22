@@ -87,6 +87,7 @@ def compare_voting_cohesion_with_ep_groups(national_party: NationalParty, eu_pol
     }
     national_party_voting_cohesion_per_voting = []
     non_coherent_votings = set()
+    print(f"Found voting data {len(eu_political_groups)} political groups and {len(national_parties)} national parties")
     date_to_examine = start_date
     national_party_meps = national_party.members.get_members_at(date_to_examine)
     while date_to_examine <= end_date:
@@ -136,5 +137,6 @@ def find_party_by_name_and_country(national_parties: Iterable[NationalParty], na
 if __name__ == "__main__":
     eu_political_groups, national_parties = load_mep_data()
     mep_id_pers_id_pairings = load_mep_ids()
+    print(f"Loaded {len(eu_political_groups)} political groups and {len(national_parties)} national parties")
     party = find_party_by_name_and_country(national_parties, 'Tisztelet és Szabadság Párt', 'Hungary')
     compare_voting_cohesion_with_ep_groups(party, eu_political_groups, mep_id_pers_id_pairings, FIRST_DATE_OF_TENTH_EP_SESSION, date.today(), False)
