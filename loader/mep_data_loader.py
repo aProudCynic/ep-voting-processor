@@ -16,7 +16,7 @@ import re
 import logging
 import pickle
 
-from const import FIRST_DATE_OF_NINTH_EP_SESSION
+from const import FIRST_DATE_OF_TENTH_EP_SESSION
 from loader.eu_political_group_loader import extract_political_group_memberships, load_default_political_groups
 from loader.loader_util import extract_period_from
 from logger import create_logger
@@ -72,11 +72,11 @@ def load_default_list() -> List[EUPoliticalGroup]:
         same_party_membership = meps_political_group.get_member_party_by_name(mep_party_name)
         if not same_party_membership:
             meps_party = NationalParty(mep_party_name)
-            meps_political_group.members.add(Membership(meps_party, FIRST_DATE_OF_NINTH_EP_SESSION))
+            meps_political_group.members.add(Membership(meps_party, FIRST_DATE_OF_TENTH_EP_SESSION))
         else:
             meps_party = same_party_membership
         mep = MEP(mep_id, mep_name)
-        meps_party.members.add(Membership(mep, FIRST_DATE_OF_NINTH_EP_SESSION))
+        meps_party.members.add(Membership(mep, FIRST_DATE_OF_TENTH_EP_SESSION))
     return political_groups
 
 

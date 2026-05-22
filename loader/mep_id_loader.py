@@ -4,7 +4,7 @@ from os.path import exists
 import pickle
 from xml.etree import ElementTree
 from const import (
-    FIRST_DATE_OF_NINTH_EP_SESSION,
+    FIRST_DATE_OF_TENTH_EP_SESSION,
     VOTES,
 )
 from loader.voting_data_loader import load_voting_data
@@ -29,7 +29,7 @@ def fetch_mep_ids() -> dict[int, int]:
     mep_id_pers_id_pairings = dict()
     logger = create_logger()
     logger.setLevel(logging.INFO)
-    date_to_examine = FIRST_DATE_OF_NINTH_EP_SESSION
+    date_to_examine = FIRST_DATE_OF_TENTH_EP_SESSION
     end_date = date.today()
     while date_to_examine <= end_date:
         filename = load_voting_data(date_to_examine, logger, True)

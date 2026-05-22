@@ -10,16 +10,7 @@ import logging
 import xml.etree.ElementTree as ElementTree
 
 from const import (
-    DK_NAME,
-    FIRST_DATE_OF_NINTH_EP_SESSION,
     FIRST_DATE_OF_TENTH_EP_SESSION,
-    DATE_OF_FIDESZ_QUITTING_EPP_EP_GROUP,
-    JOBBIK_CONSEVATIVES_NAME,
-    JOBBIK_NAME,
-    JOBBIK_NAME_CHANGE_REGISTERED,
-    KDNP_NAME,
-    MOMENTUM_NAME,
-    MSZP_NAME,
     VOTES,
 )
 from loader.mep_id_loader import load_mep_ids
@@ -88,7 +79,7 @@ def extract_political_group_votes_counter(roll_call_vote_result, political_group
     return political_group_votes_counter
 
 
-def compare_voting_cohesion_with_ep_groups(national_party: NationalParty, eu_political_groups: list[EUPoliticalGroup], mep_id_pers_id_pairings, start_date=FIRST_DATE_OF_NINTH_EP_SESSION, end_date=date.today(), offline=False):
+def compare_voting_cohesion_with_ep_groups(national_party: NationalParty, eu_political_groups: list[EUPoliticalGroup], mep_id_pers_id_pairings, start_date=FIRST_DATE_OF_TENTH_EP_SESSION, end_date=date.today(), offline=False):
     logger = create_logger()
     logger.setLevel(logging.DEBUG)
     political_group_voting_comparisons = {
