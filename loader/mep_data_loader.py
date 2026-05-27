@@ -72,6 +72,7 @@ def load_default_list() -> List[EUPoliticalGroup]:
         same_party_membership = meps_political_group.get_member_party_by_name(mep_party_name)
         if not same_party_membership:
             meps_party = NationalParty(mep_party_name)
+            assert meps_party is not None
             meps_political_group.members.add(Membership(meps_party, FIRST_DATE_OF_TENTH_EP_SESSION))
         else:
             meps_party = same_party_membership
@@ -212,6 +213,7 @@ def fetch_mep_data(term: int) -> tuple[List[EUPoliticalGroup], List[NationalPart
                     assert len(national_parties_found) < 2
                     national_party = national_parties_found[0] if len(national_parties_found) == 1 else NationalParty(national_party_name, national_party_nation)
                     national_party.members.add(Membership(mep, national_party_membership_period))
+                    assert national_party is not None
                     if len(national_parties_found) == 0:
                         national_parties.add(national_party)
             eu_group_memberships_data = extract_political_group_memberships(details_containers)

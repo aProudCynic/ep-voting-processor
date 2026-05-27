@@ -89,6 +89,7 @@ class Memberships(Generic[T]):
         return [membership.member for membership in self._memberships if membership.period.is_date_in_period(date_to_check)]
     
     def add(self, membership: Membership[T]):
+        assert membership is not None and membership.member is not None and membership.period is not None
         self._memberships.append(membership)
 
     def set_membership_period_for(self, member: T, period: Period):

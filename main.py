@@ -129,7 +129,7 @@ def compare_voting_cohesion_with_ep_groups(national_party: NationalParty, eu_pol
 
 
 def find_party_by_name_and_country(national_parties: Iterable[NationalParty], name: str, country: str):
-    parties_by_name_and_country = [party for party in national_parties if party.name == name and party.country == country]
+    parties_by_name_and_country = [party for party in national_parties if party is not None and party.name == name and party.country == country]
     assert len(parties_by_name_and_country) == 1
     return parties_by_name_and_country[0]
     
