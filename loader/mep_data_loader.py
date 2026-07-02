@@ -16,7 +16,7 @@ import re
 import logging
 import pickle
 
-from const import FIRST_DATE_OF_TENTH_EP_SESSION
+from const import CURRENT_TERM, FIRST_DATE_OF_TENTH_EP_SESSION
 from loader.eu_political_group_loader import extract_political_group_memberships, load_default_political_groups
 from loader.loader_util import extract_period_from
 from logger import create_logger
@@ -26,8 +26,6 @@ from models import (
     MEP,
     Membership,
 )
-
-CURRENT_EP_TERM = 10
 
 
 def parse_xml(xml_data) -> Tuple[str, Optional[str], str, str]:
@@ -174,7 +172,7 @@ def load_mep_data() -> tuple[List[EUPoliticalGroup], List[NationalParty]]:
             national_parties = pickle.load(national_party_file)
         return eu_groups, national_parties
     else:
-        eu_groups, national_parties = fetch_mep_data(CURRENT_EP_TERM)
+        eu_groups, national_parties = fetch_mep_data(CURRENT_TERM)
         with open(eu_groups_file_uri, "wb") as eu_groups_file:
             pickle.dump(eu_groups, eu_groups_file)
         with open(national_party_file_uri, "wb") as national_party_file:
