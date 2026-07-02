@@ -14,7 +14,7 @@ from const import (
     VOTES,
 )
 from loader.mep_id_loader import load_mep_ids
-from loader.voting_data_loader import load_voting_data
+from loader.voting_data_loader import cache_voting_data
 from logger import create_logger
 from loader.mep_data_loader import load_mep_data
 from models import MEP, EUPoliticalGroup, NationalParty
@@ -91,7 +91,7 @@ def compare_voting_cohesion_with_ep_groups(national_party: NationalParty, eu_pol
     date_to_examine = start_date
     national_party_meps = national_party.members.get_members_at(date_to_examine)
     while date_to_examine <= end_date:
-        filename = load_voting_data(date_to_examine, logger, offline)
+        filename = cache_voting_data(date_to_examine, logger, offline)
         if filename:
             with open(filename) as file:
                 eu_parliamentary_group_of_party = find_group_ids_of_party(date_to_examine, eu_political_groups, national_party)

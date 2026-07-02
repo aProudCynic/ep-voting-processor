@@ -7,7 +7,7 @@ from const import (
     FIRST_DATE_OF_TENTH_EP_SESSION,
     VOTES,
 )
-from loader.voting_data_loader import load_voting_data
+from loader.voting_data_loader import cache_voting_data
 
 from logger import create_logger
 
@@ -32,7 +32,7 @@ def fetch_mep_ids() -> dict[int, int]:
     date_to_examine = FIRST_DATE_OF_TENTH_EP_SESSION
     end_date = date.today()
     while date_to_examine <= end_date:
-        filename = load_voting_data(date_to_examine, logger, True)
+        filename = cache_voting_data(date_to_examine, logger, True)
         if filename:
             with open(filename) as file:
                 xml_tree = ElementTree.parse(file)
