@@ -1,10 +1,12 @@
 from typing import Optional
+from const import CURRENT_TERM
 from os import makedirs
 from os.path import exists
 import requests
 
+from scraper import scrape
 
-def load_voting_data(date_to_examine, logger, offline=False) -> Optional[str]:
+def cache_voting_data(date_to_examine, logger, offline=False) -> Optional[str]:
     foldername = "xml"
     filename = f"{foldername}/{date_to_examine}.xml"
     if exists(filename):
@@ -12,13 +14,6 @@ def load_voting_data(date_to_examine, logger, offline=False) -> Optional[str]:
     elif not offline:
         if not exists(foldername):
             makedirs(foldername)
-        response = requests.get(f'https://www.europarl.europa.eu/doceo/document/PV-9-{date_to_examine}-RCV_FR.xml')
-        if response.status_code == 200:
-            with open(filename, "wb") as voting_record_file:
-                voting_record_file.write(response.content)
-            return filename
-        elif response.status_code == 404:
-            logger.debug(f'file for {date_to_examine} is missing, skipping on the assumption that no vote took place')
-            return None
+        scrape(f"https://www.europarl.europa.eu/doceo/document/PV-{CURRENT_TERM}-{date_to_examine}-RCV_EN.xml")                
     else:
         logger.debug(f'file for {date_to_examine} is missing, skipping due to offline mode')
